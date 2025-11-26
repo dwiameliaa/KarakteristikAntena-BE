@@ -54,9 +54,7 @@ class AuthController extends Controller
             return redirect('/')->with('success', 'Berhasil login!');
         }
 
-        return back()->withErrors([
-            'email' => 'Email atau password salah.',
-        ]);
+        return back()->with('error', 'Email atau password salah.');
     }
 
 

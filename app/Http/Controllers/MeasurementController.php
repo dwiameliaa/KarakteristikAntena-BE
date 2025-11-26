@@ -9,32 +9,50 @@ use Illuminate\Support\Facades\Storage;
 
 class MeasurementController extends Controller
 {
-    public function index() {
+    public function index()
+    {
         return view('measurements.index');
     }
 
-    // 🚀 Tambahkan method ini!
-    public function create() {
+    public function create()
+    {
         return view('measurements.create');
     }
 
-    public function upload(Request $request) {
-        $request->validate(['file' => 'required|file|mimes:xlsx,xls,csv']);
+    public function upload(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv'
+        ]);
+
         $file = $request->file('file');
         $path = $file->store('uploads');
 
-        $collection = Excel::toCollection(null, $file)->first();
+        // Baca Excel
+        $collection = Excel::toCollection(new class implements \Maatwebsite\Excel\Concerns\ToCollection {
+            public function collection(\Illuminate\Support\Collection $rows)
+            {
+            }
+        }, $file)->first();
 
         $rows = [];
+
         foreach ($collection as $r) {
-            $angle = is_numeric($r[0]) ? floatval($r[0]) : null;
-            $gain  = is_numeric($r[1]) ? floatval($r[1]) : null;
+            // Gunakan header kolom
+            $angle = is_numeric($r['Sudut'] ?? null) ? floatval($r['Sudut']) : null;
+            $gain = is_numeric($r['Intensitas'] ?? null) ? floatval($r['Intensitas']) : null;
 
             if ($angle !== null && $gain !== null) {
                 $rows[] = ['angle' => $angle, 'gain' => $gain];
             }
         }
 
+        // Debug sebelum simpan
+        if (empty($rows)) {
+            return back()->with('error', 'Excel tidak memiliki data valid!');
+        }
+
+        // Simpan ke database
         $measurement = Measurement::create([
             'filename' => basename($path),
             'data' => $rows
@@ -43,11 +61,55 @@ class MeasurementController extends Controller
         return redirect()->route('measurements.show', $measurement->id);
     }
 
-    public function show(Measurement $measurement) {
-        return view('measurements.show', ['measurement' => $measurement]);
+    public function show($id)
+    {
+        $measurement = Measurement::findOrFail($id);
+
+        return view('measurements.show', compact('measurement'));
     }
 
-    public function apiData(Measurement $measurement) {
-        return response()->json($measurement->data);
+    public function api($id)
+    {
+        $measurement = Measurement::findOrFail($id);
+
+        return [
+            'sudut' => json_decode($measurement->sudut) ?? [],
+            'gain' => json_decode($measurement->gain) ?? [],
+        ];
+
+    }
+
+    public function history()
+    {
+        $measurements = Measurement::orderBy('created_at', 'desc')->get();
+        return view('measurements.history', compact('measurements'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'filename' => 'required',
+            'sudut' => 'required|array',
+            'gain' => 'required|array',
+        ]);
+
+        $m = Measurement::create([
+            'filename' => $request->filename,
+            'sudut' => json_encode($request->sudut),
+            'gain' => json_encode($request->gain),
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $m
+        ]);
+    }
+
+    public function destroy($id)
+    {
+        $m = Measurement::findOrFail($id);
+        $m->delete();
+
+        return redirect()->back()->with('success', 'Data berhasil dihapus!');
     }
 }

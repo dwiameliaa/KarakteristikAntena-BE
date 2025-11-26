@@ -51,7 +51,7 @@
         </div>
 
         <p id="noDataText" class="text-center text-secondary mt-4">
-            Upload file Excel untuk menampilkan grafik…
+            Upload file Excel untuk menampilkan grafik...
         </p>
     </div>
 
@@ -83,6 +83,7 @@ document.getElementById("fileInput").addEventListener("change", function () {
 /* ============================
    2) PROCESS EXCEL
 ============================ */
+
 function processExcel(rows) {
     if (!rows || rows.length === 0) return;
 
@@ -112,7 +113,29 @@ function processExcel(rows) {
 
     renderPolar2D();
     renderPlot3D();
+
+    /* =====================
+       SIMPAN KE DATABASE
+    ===================== */
+    fetch("{{ route('measurements.store') }}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-TOKEN": "{{ csrf_token() }}"
+        },
+        body: JSON.stringify({
+            filename: document.getElementById("fileInput").files[0].name,
+            sudut: sudut,
+            gain: gainNorm
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("Berhasil disimpan:", data);
+    })
+    .catch(err => console.error("Error:", err));
 }
+
 
 /* ============================
    3) PLOT CHART.JS – 2D
@@ -130,6 +153,7 @@ function renderPolar2D() {
                 borderColor: "#3B82F6",
                 backgroundColor: "rgba(59,130,246,0.3)",
                 borderWidth: 2,
+                pointBackgroundColor: "#fff",
                 fill: true
             }]
         },
@@ -148,7 +172,7 @@ function renderPolar2D() {
 ============================ */
 function renderPlot3D() {
     const theta = polarData.sudut.map(s => (s * Math.PI) / 180);
-    const intens = polarData.gainNorm;
+    const gain = polarData.gainNorm;
 
     const phiSteps = 60;
     const phi = [...Array(phiSteps)].map((_, i) => i * 2 * Math.PI / phiSteps);
@@ -158,7 +182,7 @@ function renderPlot3D() {
     phi.forEach(p => {
         const xRow = [], yRow = [], zRow = [];
 
-        intens.forEach((r, i) => {
+        gain.forEach((r, i) => {
             const rLin = 1 + r / 30;
             xRow.push(rLin * Math.sin(theta[i]) * Math.cos(p));
             yRow.push(rLin * Math.sin(theta[i]) * Math.sin(p));

@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Karakterisasi Antena</title>
+
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- BOOTSTRAP --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -64,25 +67,29 @@
 </head>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
 
 <script>
-    @if(session('success'))
-        Swal.fire({
-            icon: "success",
-            title: "{{ session('success') }}",
-            showConfirmButton: false,
-            timer: 1800
-        });
-    @endif
+    document.addEventListener("DOMContentLoaded", function () {
 
-    @if(session('error'))
-        Swal.fire({
-            icon: "error",
-            title: "{{ session('error') }}",
-            showConfirmButton: false,
-            timer: 2000
-        });
-    @endif
+        @if(session('success'))
+            Swal.fire({
+                icon: "success",
+                title: "{{ session('success') }}",
+                showConfirmButton: false,
+                timer: 1800
+            });
+        @endif
+
+        @if(session('error'))
+            Swal.fire({
+                icon: "error",
+                title: "{{ session('error') }}",
+                showConfirmButton: false,
+                timer: 2000
+            });
+        @endif
+});
 </script>
 
 <body>
@@ -102,10 +109,10 @@
                     <li class="nav-item"><a class="nav-link" href="/">Beranda</a></li>
                     <li class="nav-item"><a class="nav-link" href="/kalkulator">Kalkulator</a></li>
                     <li class="nav-item"><a class="nav-link" href="/tentang">Tentang</a></li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('calc.history') }}">Riwayat</a>
-                    </li>
                     @if(Auth::check())
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('calc.history') }}">Riwayat</a>
+                        </li>
                         <li class="nav-item"><a class="nav-link" href="/measurements">Grafik</a></li>
 
                         {{-- LOGOUT PAKAI POST (FIXED) --}}
@@ -138,5 +145,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
 
     @yield('scripts')
+
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script>
+        axios.defaults.headers.common['X-CSRF-TOKEN'] =
+            document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+    </script>
+
 </body>
+
 </html>

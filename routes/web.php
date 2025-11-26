@@ -13,8 +13,13 @@ Route::get('/', function () {
 // halaman publik
 Route::view('/kalkulator', 'kalkulator');
 Route::post('/kalkulator/save', [CalcController::class, 'save'])->name('calc.save');
-Route::get('/kalkulator/history', [CalcController::class, 'history'])->name('calc.history');
-Route::post('/kalkulator/clear', [CalcController::class, 'clear'])->name('kalkulator.clear');
+
+Route::prefix('kalkulator')->middleware('auth')->group(function () {
+    Route::get('/history', [CalcController::class, 'history'])->name('calc.history');
+
+    Route::delete('/{id}', [CalcController::class, 'destroy'])
+        ->name('calc.destroy');
+});
 
 Route::view('/tentang', 'tentang');
 
@@ -34,17 +39,21 @@ Route::post('/register', [AuthController::class, 'registerStore']);
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth');
 
-
 Route::prefix('measurements')->middleware('auth')->group(function () {
+
+    // Halaman riwayat
     Route::get('/', [MeasurementController::class, 'index'])->name('measurements.index');
-    Route::get('/create', function () { return view('measurements.create'); })->name('measurements.create');
-    Route::post('/upload', [MeasurementController::class, 'upload'])->name('measurements.upload');
-    Route::get('/{measurement}', [MeasurementController::class, 'show'])->name('measurements.show');
 
-    // API route
-    Route::get('/api/{measurement}/data', [MeasurementController::class, 'apiData'])->name('measurements.api');
+    // Upload Excel
+    Route::post('/store', [MeasurementController::class, 'store'])->name('measurements.store');
+
+    Route::get('/{id}', [MeasurementController::class, 'show'])
+        ->name('measurements.show');
+
+    Route::get('/api/{id}', [MeasurementController::class, 'api'])
+        ->name('measurements.api');
+
+    Route::delete('/{id}', [MeasurementController::class, 'destroy'])
+        ->name('measurements.destroy');
+
 });
-
-
-
-

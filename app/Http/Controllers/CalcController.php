@@ -2,7 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Measurement;
+ use Illuminate\Http\Request;
  use App\Models\CalcHistory;
 
 class CalcController extends Controller
@@ -19,19 +20,22 @@ class CalcController extends Controller
         return response()->json(['status' => 'success']);
     }
 
-
     public function history()
-    {
-        $history = CalcHistory::latest()->get();
+{
+    $history = CalcHistory::latest()->get();
+    $measurements = Measurement::latest()->get();
 
-        return view('kalkulator.history', compact('history'));
-
-    }
-    
-    public function clear()
-    {
-        CalcHistory::truncate();
-        return back()->with('success', 'Riwayat berhasil dihapus!');
-    }
+    return view('kalkulator.history', [
+        'history' => $history,
+        'measurements' => $measurements
+    ]);
 }
 
+    public function destroy($id)
+    {
+        $m = CalcHistory::findOrFail($id);
+        $m->delete();
+
+        return back()->with('success', 'Data berhasil dihapus!');
+    }
+}

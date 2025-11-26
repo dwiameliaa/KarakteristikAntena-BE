@@ -12,8 +12,8 @@ return new class extends Migration
             $table->id();
 
             $table->string('type'); // jenis perhitungan: impedansi, patch, refleksi, dll
-            $table->json('input');  // input user
-            $table->json('output'); // hasil perhitungan
+            $table->json('input_data');  // input user
+            $table->json('output_data'); // hasil perhitungan
             $table->timestamps();
         });
     }

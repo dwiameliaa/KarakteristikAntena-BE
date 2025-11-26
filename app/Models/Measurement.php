@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Measurement extends Model
 {
-    protected $fillable = ['filename', 'data'];
+    protected $fillable = ['filename', 'sudut', 'gain'];
 
     protected $casts = [
-        'data' => 'array'
-    ];
+    'sudut' => 'array',
+    'gain' => 'array',
+];
+
 }
